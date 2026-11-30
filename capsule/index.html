@@ -134,8 +134,32 @@
             <div class="spec__row"><dt>Made in</dt><dd>Made in France, produced to EEC GMP standard.</dd></div>
             <div class="spec__row"><dt>Storage</dt><dd>Keep away from children. Store in a cool, dry place, out of direct sunlight.</dd></div>
           </dl>
-          <div class="buy__actions">
-            <a class="btn" href="/shop/">Shop now</a>
+          <div class="buy__cart" data-product="capsule-60">
+            <fieldset class="shop-card__options" data-options>
+              <legend class="sr-only">Choose a package</legend>
+              <label class="shop-card__option">
+                <input type="radio" name="opt-capsule-60" value="capsule-60" checked
+                       data-variant="60 capsules" data-price="29800" data-price-label="HK$298">
+                <span class="shop-card__option-name">1 box · 60 capsules</span>
+                
+                <span class="shop-card__option-price">HK$298</span>
+              </label>
+              <label class="shop-card__option">
+                <input type="radio" name="opt-capsule-60" value="capsule-180"
+                       data-variant="Monthly package · 3 boxes (180 capsules)" data-price="80000" data-price-label="HK$800">
+                <span class="shop-card__option-name">Monthly package · 3 boxes (180 capsules)</span>
+                <span class="shop-card__option-tag">Save 10%</span>
+                <span class="shop-card__option-price">HK$800</span>
+              </label>
+            </fieldset>
+            <div class="buy__actions">
+              <button class="btn" type="button" data-add-to-cart="capsule-60"
+                      data-name="VITAS Capsule" data-variant="60 capsules"
+                      data-price="29800" data-art="/assets/img/product/capsule-set-620.webp">
+                Add to cart
+              </button>
+              <a class="btn btn--ghost" href="/shop/">Shop other products</a>
+            </div>
           </div>
         </div>
       </div>

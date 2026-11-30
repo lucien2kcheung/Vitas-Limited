@@ -369,14 +369,13 @@ const OPTION_LABEL = {
   'capsule-180': { en: 'Monthly package · 3 boxes (180 capsules)', zh: '月度套裝 · 3 盒（共 180 粒）' },
 };
 
-/** Product card used on the shop page and the homepage shop strip. */
-function shopCard(p) {
+/** Package selector (radio group) for a product that has an option, e.g. the capsule. */
+function optionsSelector(p) {
   const extra = PRODUCTS.find((o) => o.id === OPTION_OF[p.id]);
-  const choices = extra ? [p, extra] : [];
-  const selector = extra
-    ? `<fieldset class="shop-card__options" data-options>
+  if (!extra) return '';
+  return `<fieldset class="shop-card__options" data-options>
               <legend class="sr-only">${t({ en: 'Choose a package', zh: '選擇套裝' })}</legend>
-              ${choices
+              ${[p, extra]
                 .map(
                   (o, i) => `<label class="shop-card__option">
                 <input type="radio" name="opt-${p.id}" value="${o.id}"${i === 0 ? ' checked' : ''}
@@ -387,8 +386,33 @@ function shopCard(p) {
               </label>`
                 )
                 .join('\n              ')}
-            </fieldset>`
-    : '';
+            </fieldset>`;
+}
+
+/** "Add to cart" button; shop.js reads the data attributes. */
+function addToCartButton(p) {
+  return `<button class="btn" type="button" data-add-to-cart="${p.id}"
+                      data-name="${attr(t(p.name))}" data-variant="${attr(t(p.variant))}"
+                      data-price="${p.price}" data-art="${p.art}">
+                ${t({ en: 'Add to cart', zh: '加入購物車' })}
+              </button>`;
+}
+
+/** Buy buttons on a product's own page: add to cart (with package choice if any) + shop link. */
+function productBuyActions(id) {
+  const p = PRODUCTS.find((o) => o.id === id);
+  return `<div class="buy__cart" data-product="${p.id}">
+            ${optionsSelector(p)}
+            <div class="buy__actions">
+              ${addToCartButton(p)}
+              ${cta('/shop/', { en: 'Shop other products', zh: '選購其他產品' }, 'btn--ghost')}
+            </div>
+          </div>`;
+}
+
+/** Product card used on the shop page and the homepage shop strip. */
+function shopCard(p) {
+  const hasOptions = Boolean(OPTION_OF[p.id]);
   return `<article class="shop-card reveal" data-product="${p.id}">
           <div class="shop-card__art">
             <img src="${p.art}" alt="${attr(t(p.name))}" width="${p.artW || 620}" height="${p.artH || 1500}" loading="lazy" decoding="async">
@@ -396,19 +420,15 @@ function shopCard(p) {
           </div>
           <div class="shop-card__body">
             ${blk('h2', p.name, 'shop-card__title')}
-            <p class="shop-card__variant">${t(extra ? OPTION_LABEL[p.id] : p.variant)}</p>
+            <p class="shop-card__variant">${t(hasOptions ? OPTION_LABEL[p.id] : p.variant)}</p>
             ${blk('p', p.blurb, 'shop-card__blurb')}
             <ul class="shop-card__points">
               ${p.points.map((pt) => `<li>${t(pt)}</li>`).join('\n              ')}
             </ul>
-            ${selector}
+            ${optionsSelector(p)}
             <p class="shop-card__price" data-price-out>${p.priceLabel}</p>
             <div class="shop-card__actions">
-              <button class="btn" type="button" data-add-to-cart="${p.id}"
-                      data-name="${attr(t(p.name))}" data-variant="${attr(t(p.variant))}"
-                      data-price="${p.price}" data-art="${p.art}">
-                ${t({ en: 'Add to cart', zh: '加入購物車' })}
-              </button>
+              ${addToCartButton(p)}
               ${arrow(p.slug, { en: 'Read about it', zh: '了解更多' })}
             </div>
           </div>
@@ -599,10 +619,7 @@ export function product() {
               zh: '訓練前準備、訓練後按摩、久坐引起的頸肩緊繃。',
             })}</dd></div>
           </dl>
-          <div class="buy__actions">
-            ${cta('/shop/', { en: 'Shop now', zh: '立即選購' })}
-            ${cta('/stockists/', { en: 'Where to buy', zh: '購買地點' }, 'btn--ghost')}
-          </div>
+          ${productBuyActions('cream-100')}
           ${blk(
             'p',
             {
@@ -1123,9 +1140,7 @@ export function capsule() {
               CAPSULE.storage
             )}</dd></div>
           </dl>
-          <div class="buy__actions">
-            ${cta('/shop/', { en: 'Shop now', zh: '立即選購' })}
-          </div>
+          ${productBuyActions('capsule-60')}
         </div>
       </div>
     </section>
@@ -1306,9 +1321,7 @@ export function rollOn() {
               ROLLON.gmp
             )}</dd></div>
           </dl>
-          <div class="buy__actions">
-            ${cta('/shop/', { en: 'Shop now', zh: '立即選購' })}
-          </div>
+          ${productBuyActions('rollon-50-duo')}
         </div>
       </div>
     </section>
